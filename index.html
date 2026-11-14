@@ -111,6 +111,22 @@ textarea#text::placeholder{color:var(--muted);font-family:var(--ui);font-size:16
 .btn.wide{width:100%;padding:13px;font-size:17px}
 .danger{color:var(--err)}
 .btn.armed{background:var(--err);border-color:var(--err);color:var(--surface)}
+.rec{border:1px solid var(--line);background:var(--surface);border-radius:99px;height:36px;padding:0 12px;display:flex;align-items:center;gap:7px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec .dot{width:10px;height:10px;border-radius:50%;background:var(--err);flex:none}
+.rec.on{background:var(--err);border-color:var(--err);color:#fff}
+.rec.on .dot{background:#fff;border-radius:2px}
+.rec.warn{border-color:var(--wait);color:var(--wait)}
+.rec.warn .dot{background:var(--wait)}
+@media (prefers-reduced-motion:no-preference){.rec.on .dot{animation:blink 1.2s steps(2,start) infinite}@keyframes blink{to{opacity:.35}}}
+.recbar{font-size:13px;color:var(--wait);padding:0 2px 6px}
+.audio-block{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
+.audio-block audio{width:100%}
+.marks{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mark-row{display:flex;gap:10px;align-items:baseline;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 10px;font-size:14px}
+.mark-row:last-child{border-bottom:0}
+.mark-row:active{background:var(--pale)}
+.mark-row b{font-variant-numeric:tabular-nums;font-weight:600;flex:none;color:var(--navy)}
+.mark-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(38% + env(safe-area-inset-top,0px));z-index:30;max-width:calc(100% - 32px);
   background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
@@ -122,6 +138,7 @@ textarea#text::placeholder{color:var(--muted);font-family:var(--ui);font-size:16
     <img class="mark" alt="" aria-hidden="true" src="data:image/png;base64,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">
     <h1>Transcribe</h1>
     <button class="pill" id="pendingPill" hidden></button>
+    <button class="rec" id="recBtn" aria-label="Record the whole session"><span class="dot"></span><span id="recLabel">Rec</span></button>
     <button class="icon-btn" id="notesBtn" aria-label="Saved notes">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
     </button>
@@ -138,9 +155,11 @@ textarea#text::placeholder{color:var(--muted);font-family:var(--ui);font-size:16
   </div>
   <div class="folder-tag" id="folderTag" hidden><span id="folderName"></span><button id="folderClear">Remove</button></div>
 
+  <div class="recbar" id="recBar" hidden></div>
   <div class="toolbar">
     <button class="tbtn" id="newBtn">New</button>
     <button class="tbtn" id="paraBtn" aria-label="New paragraph" title="New paragraph">¶</button>
+    <button class="tbtn" id="pasteBtn">Paste</button>
     <button class="tbtn" id="copyBtn">Copy</button>
     <span class="grow"></span>
     <button class="tbtn primary" id="sendBtn">Send</button>
@@ -170,6 +189,12 @@ textarea#text::placeholder{color:var(--muted);font-family:var(--ui);font-size:16
 <section class="sheet tall" id="notesSheet" hidden aria-label="Saved notes">
   <div class="sheet-head"><h2>Notes</h2><button class="btn" id="retryAll" hidden>Retry</button><button class="btn" data-close>Done</button></div>
   <div class="sheet-body" id="notesBody"></div>
+</section>
+
+<!-- Audio sheet -->
+<section class="sheet tall" id="audioSheet" hidden aria-label="Session audio">
+  <div class="sheet-head"><h2 id="audioTitle">Session audio</h2><button class="btn" data-close>Done</button></div>
+  <div class="sheet-body" id="audioBody"></div>
 </section>
 
 <!-- Send sheet -->
@@ -240,18 +265,25 @@ const SCOPES = 'Files.ReadWrite offline_access';
 const idb = (() => {
   let dbp;
   const open = () => dbp || (dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('transcribe', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('notes', { keyPath: 'id' });
+    const r = indexedDB.open('transcribe', 2);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      if (!db.objectStoreNames.contains('notes')) db.createObjectStore('notes', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio', { keyPath: 'k' }).createIndex('note', 'note');
+    };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
-  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => {
-    const t = db.transaction('notes', mode); const q = fn(t.objectStore('notes'));
-    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+  const tx = (store, mode, fn) => open().then(db => new Promise((res, rej) => {
+    const t = db.transaction(store, mode); const q = fn(t.objectStore(store));
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
   }));
   return {
-    all: () => tx('readonly', s => s.getAll()).catch(() => []),
-    put: n => tx('readwrite', s => s.put(n)).then(() => true).catch(() => false),
-    del: id => tx('readwrite', s => s.delete(id)).catch(() => {})
+    all: () => tx('notes', 'readonly', s => s.getAll()).catch(() => []),
+    put: n => tx('notes', 'readwrite', s => s.put(n)).then(() => true).catch(() => false),
+    del: id => tx('notes', 'readwrite', s => s.delete(id)).catch(() => {}),
+    putChunk: c => tx('audio', 'readwrite', s => s.put(c)).then(() => true).catch(() => false),
+    chunks: noteId => tx('audio', 'readonly', s => s.index('note').getAll(noteId)).then(a => (a || []).sort((x, y) => x.k < y.k ? -1 : 1)),
+    delAudio: noteId => tx('audio', 'readwrite', s => { const q = s.index('note').getAllKeys(noteId); q.onsuccess = () => q.result.forEach(k => s.delete(k)); return q; }).catch(() => {})
   };
 })();
 let notes = new Map();
@@ -339,6 +371,15 @@ function counts(){
   $('#count').textContent = `${w} word${w === 1 ? '' : 's'}` + (paras > 1 ? ` · ${paras} items` : '');
   $('#sendBtn').disabled = !v;
 }
+function dictationChunk(old, cur){
+  if (cur.length <= old.length) return null;
+  const max = Math.min(cur.length, old.length);
+  let p = 0; while (p < max && cur[p] === old[p]) p++;
+  let s = 0; while (s < max - p && cur[cur.length - 1 - s] === old[old.length - 1 - s]) s++;
+  if (old.slice(p, old.length - s).trim() !== '') return null;
+  const body = cur.slice(p, cur.length - s).trim();
+  return body.length >= MIN_CHARS && /\s/.test(body) ? body : null;
+}
 function applyBreaks(){
   const cur = ta.value, old = last;
   if (cur.length <= old.length) return;
@@ -360,9 +401,14 @@ function changed(){
   current.text = ta.value; current.updated = Date.now();
   last = ta.value; counts(); persist(current);
 }
-ta.addEventListener('input', e => { if (settings.autoBreaks && !e.isComposing) applyBreaks(); changed(); });
+ta.addEventListener('input', e => {
+  const chunk = e.isComposing ? null : dictationChunk(last, ta.value);
+  if (chunk) markDictation(chunk);
+  if (settings.autoBreaks && !e.isComposing) applyBreaks();
+  changed();
+});
 ta.addEventListener('compositionend', () => { if (settings.autoBreaks) applyBreaks(); changed(); });
-window.addEventListener('pagehide', () => current && persist(current, true));
+window.addEventListener('pagehide', () => { if (current) persist(current, true); if (rec.state === 'recording'){ try { rec.mr.requestData(); } catch(e){} } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && current) persist(current, true); });
 
 $('#vessel').addEventListener('input', e => {
@@ -381,9 +427,23 @@ async function copyText(text){
   try { await navigator.clipboard.writeText(text); toast('Copied'); }
   catch(e){ ta.focus(); ta.select(); toast('Text selected. Tap Copy in the menu.'); }
 }
+// Paste: drops the clipboard (e.g. a dictation recovered from OpenWhispr) in as a new paragraph at the end.
+$('#pasteBtn').addEventListener('click', async () => {
+  let clip = '';
+  try { clip = await navigator.clipboard.readText(); } catch(e){}
+  clip = (clip || '').trim();
+  if (!clip){
+    ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    toast('Press and hold in the text, then choose Paste', 3500); return;
+  }
+  const v = ta.value.replace(/\s+$/, '');
+  ta.value = v ? v + '\n\n' + clip : clip; changed();
+  ta.scrollTop = ta.scrollHeight; toast('Pasted as a new paragraph');
+});
 $('#copyBtn').addEventListener('click', () => { if (ta.value.trim()) copyText(ta.value.trim()); });
 $('#newBtn').addEventListener('click', () => {
   if (blankCurrent()){ $('#vessel').focus(); return; }
+  if (rec.state !== 'idle'){ toast('Stop the session recording first'); return; }
   persist(current, true);
   openNote(newNote()); persist(current, true);
   toast('New note. The last one is in Notes.');
@@ -401,7 +461,7 @@ $('#folderClear').addEventListener('click', () => { current.folder = null; curre
 
 /* ---------- sheets ---------- */
 function openSheet(id){ closeSheets(); ta.blur(); $('#vessel').blur(); $('#scrim').hidden = false; $(id).hidden = false; }
-function closeSheets(){ document.querySelectorAll('.sheet').forEach(s => s.hidden = true); $('#scrim').hidden = true; }
+function closeSheets(){ document.querySelectorAll('.sheet audio').forEach(a => { try { a.pause(); } catch(e){} }); document.querySelectorAll('.sheet').forEach(s => s.hidden = true); $('#scrim').hidden = true; }
 $('#scrim').addEventListener('click', closeSheets);
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
 
@@ -570,12 +630,15 @@ $('#sendBtn').addEventListener('click', () => {
   add('Email', settings.emailTo ? settings.emailTo + (settings.scriptUrl ? '' : ' (opens Mail)') : 'No address set');
   add('Subject', `${current.vessel.trim()} Transcript`);
   add('OneDrive', od ? `${current.folder} › ${fileName(current)}` : settings.clientId ? 'Not saved: no job folder chosen' : 'Not set up');
+  if (rec.state !== 'idle' && rec.noteId === current.id) add('Audio', 'Recording will stop' + (od ? ' and the audio be saved to OneDrive' : '. Save it from Notes'));
+  else if (hasAudio(current)) add('Audio', od ? 'Saved to OneDrive with the transcript' : 'Not emailed. Save it from Notes');
   openSheet('#sendSheet');
 });
-$('#confirmSend').addEventListener('click', () => {
+$('#confirmSend').addEventListener('click', async () => {
   const n = current;
+  if (rec.state !== 'idle' && rec.noteId === n.id) await stopRec();
   n.vessel = n.vessel.trim(); n.sentAt = Date.now(); n.msg = '';
-  if (settings.clientId && n.folder) n.od = 'pending';
+  if (settings.clientId && n.folder){ n.od = 'pending'; if (hasAudio(n)) n.oda = 'pending'; }
   if (settings.emailTo) n.em = settings.scriptUrl ? 'pending' : 'opened';
   persist(n, true); closeSheets();
   const run = processNote(n);
@@ -607,6 +670,15 @@ async function processNote(n){
         }
       } catch(e){ n.msg = navigator.onLine ? e.message : 'No signal. Will retry.'; }
     }
+    if (n.oda === 'pending' && n.od === 'done'){
+      try {
+        const tok = await getToken();
+        if (tok){
+          for (const f of await audioFiles(n)) await uploadLarge(tok, `${encPath(settings.jobsPath)}/${encodeURIComponent(n.folder)}/${encodeURIComponent(f.name)}`, f);
+          n.oda = 'done';
+        }
+      } catch(e){ n.msg = (n.msg ? n.msg + ' ' : '') + (navigator.onLine ? 'Audio: ' + e.message : 'No signal. Audio will retry.'); }
+    }
     if (n.em === 'pending'){
       try {
         const r = await fetch(settings.scriptUrl, { method: 'POST', body: JSON.stringify({
@@ -618,7 +690,7 @@ async function processNote(n){
     }
   } finally { n.busy = false; persist(n, true); refreshPending(); renderNotes(); }
 }
-const pendingNotes = () => [...notes.values()].filter(n => n.od === 'pending' || n.em === 'pending');
+const pendingNotes = () => [...notes.values()].filter(n => n.od === 'pending' || n.em === 'pending' || n.oda === 'pending');
 async function processAll(){ for (const n of pendingNotes()) await processNote(n); }
 function refreshPending(){
   const k = pendingNotes().length;
@@ -626,6 +698,213 @@ function refreshPending(){
 }
 window.addEventListener('online', processAll);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') processAll(); });
+
+/* ---------- session audio recorder ----------
+   Records the whole session in 4-second pieces, each written to the phone's storage
+   as it arrives, so a crash or a closed app loses at most a few seconds. */
+const rec = { state: 'idle', mr: null, stream: null, noteId: null, seg: -1, idx: 0, segStart: 0, tick: null, wake: null, stopArmed: false };
+const hasAudio = n => !!(n && n.audio && n.audio.segs.some(g => g.bytes > 0));
+const audioMs = n => n && n.audio ? n.audio.segs.reduce((t, g) => t + Math.max(0, g.end - g.start), 0) : 0;
+const fmtDur = ms => { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`; };
+const fmtMB = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+function pickMime(){
+  if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+  for (const m of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']) if (MediaRecorder.isTypeSupported(m)) return m;
+  return '';
+}
+const extFor = mime => /mp4|m4a|aac/.test(mime) ? 'm4a' : /webm/.test(mime) ? 'webm' : 'audio';
+
+async function startRec(auto){
+  if (!navigator.mediaDevices || !window.MediaRecorder){ toast('This browser cannot record audio'); return false; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); }
+  catch(e){ if (!auto) toast('Microphone not allowed. Allow it for Transcribe and try again.', 4500); return false; }
+  const n = auto ? (notes.get(rec.noteId) || current) : current;
+  n.audio = n.audio || { segs: [], marks: [] };
+  const mime = pickMime();
+  const seg = n.audio.segs.length, start = Date.now();
+  n.audio.segs.push({ seg, start, end: start, mime: mime || 'audio/mp4', bytes: 0, taken: 0 });
+  persist(n, true);
+  let mr;
+  try { mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : undefined); }
+  catch(e){ stream.getTracks().forEach(t => t.stop()); toast('Recording could not start: ' + e.message); return false; }
+  Object.assign(rec, { mr, stream, noteId: n.id, seg, idx: 0, segStart: start, state: 'recording' });
+  const g = n.audio.segs[seg];
+  let idx = 0;
+  mr.ondataavailable = ev => {
+    if (!ev.data || !ev.data.size) return;
+    const k = `${n.id}:${String(seg).padStart(3, '0')}:${String(idx++).padStart(6, '0')}`;
+    idb.putChunk({ k, note: n.id, seg, blob: ev.data, t: Date.now() }).then(ok => {
+      if (!ok){ setRecBar('Audio is NOT being saved – phone storage may be full.'); return; }
+      g.bytes += ev.data.size; g.end = Date.now(); persist(n);
+    });
+  };
+  mr.onstop = () => { g.end = Math.max(g.end, Date.now()); persist(n, true); };
+  const track = stream.getAudioTracks()[0];
+  if (track){
+    track.onmute = () => { g.taken++; persist(n); if (rec.state === 'recording') setRecBar('Another app is using the microphone. This part may be silent.'); };
+    track.onunmute = () => setRecBar('');
+    track.onended = () => { if (rec.state === 'recording') interrupted(); };
+  }
+  mr.onerror = () => { if (rec.state === 'recording') interrupted(); };
+  mr.start(4000);
+  keepAwake();
+  clearInterval(rec.tick); rec.tick = setInterval(renderRec, 1000);
+  setRecBar(''); renderRec();
+  if (auto) toast('Recording resumed');
+  return true;
+}
+function releaseMic(){
+  try { if (rec.mr && rec.mr.state !== 'inactive') rec.mr.stop(); } catch(e){}
+  try { rec.stream && rec.stream.getTracks().forEach(t => t.stop()); } catch(e){}
+  rec.mr = null; rec.stream = null;
+}
+function stopRec(){
+  return new Promise(res => {
+    const mr = rec.mr;
+    const done = () => { releaseMic(); rec.state = 'idle'; clearInterval(rec.tick); letSleep(); setRecBar(''); renderRec(); renderNotes(); setTimeout(res, 300); };
+    if (mr && mr.state !== 'inactive'){ mr.addEventListener('stop', done, { once: true }); try { mr.requestData(); } catch(e){} mr.stop(); }
+    else done();
+  });
+}
+function interrupted(){
+  releaseMic(); rec.state = 'stopped'; clearInterval(rec.tick);
+  setRecBar('Recording stopped when Transcribe left the screen. Tap Resume.'); renderRec();
+}
+async function keepAwake(){ try { if (navigator.wakeLock) rec.wake = await navigator.wakeLock.request('screen'); } catch(e){} }
+function letSleep(){ try { rec.wake && rec.wake.release(); } catch(e){} rec.wake = null; }
+function setRecBar(t){ $('#recBar').textContent = t; $('#recBar').hidden = !t; }
+function renderRec(){
+  const b = $('#recBtn'), l = $('#recLabel');
+  b.classList.toggle('on', rec.state === 'recording');
+  b.classList.toggle('warn', rec.state === 'stopped');
+  if (rec.state === 'recording'){
+    const n = notes.get(rec.noteId), done = n ? audioMs(n) - Math.max(0, n.audio.segs[rec.seg].end - rec.segStart) : 0;
+    l.textContent = rec.stopArmed ? 'Tap to stop' : fmtDur(done + (Date.now() - rec.segStart));
+  } else l.textContent = rec.state === 'stopped' ? 'Resume' : 'Rec';
+}
+$('#recBtn').addEventListener('click', async () => {
+  if (rec.state === 'recording'){
+    if (!rec.stopArmed){ rec.stopArmed = true; renderRec(); setTimeout(() => { rec.stopArmed = false; renderRec(); }, 3000); return; }
+    rec.stopArmed = false; await stopRec(); toast('Recording saved. Find it in Notes › Audio.'); return;
+  }
+  if (rec.state === 'stopped'){ if (!(await startRec(true))) toast('Could not resume. Check the microphone is free.'); return; }
+  if (!current.vessel.trim()){ toast('Enter the vessel name first'); $('#vessel').focus(); return; }
+  if (await startRec(false)) toast('Recording the session. Keep Transcribe on screen.', 3500);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible'){
+    if (rec.state === 'recording'){
+      keepAwake();
+      if (!rec.mr || rec.mr.state === 'inactive' || (rec.stream && rec.stream.getAudioTracks().every(t => t.readyState === 'ended'))) interrupted();
+    }
+    if (rec.state === 'stopped') startRec(true);
+  } else if (rec.state === 'recording'){ try { rec.mr && rec.mr.requestData(); } catch(e){} }
+});
+function markDictation(text){
+  if (rec.state !== 'recording' || !current || rec.noteId !== current.id) return;
+  const n = current, w = words(text);
+  // the text arrives after you finish speaking: step back by roughly the time it took to say
+  const t = Math.max(0, Date.now() - rec.segStart - (w / 2.3 + 2) * 1000);
+  n.audio.marks.push({ seg: rec.seg, t, text: text.slice(0, 80) });
+}
+
+async function audioFiles(n){
+  const all = await idb.chunks(n.id);
+  const segs = n.audio.segs.filter(g => g.bytes > 0);
+  const many = segs.length > 1;
+  const files = segs.map((g, i) => {
+    const parts = all.filter(c => c.seg === g.seg).map(c => c.blob);
+    const d = new Date(g.start);
+    const name = `${safeName(n.vessel || 'Untitled')} Audio ${ymd(d)} ${hm(d)}${many ? ' part ' + (i + 1) : ''}.${extFor(g.mime)}`;
+    return new File(parts, name, { type: g.mime.split(';')[0] });
+  });
+  const lines = [`${n.vessel} – session audio index`, `Recorded ${fmtWhen(n.audio.segs[0].start)}. Times are approximate starts of each dictation.`, ''];
+  segs.forEach((g, i) => {
+    if (many) lines.push(`Part ${i + 1} (from ${pad(new Date(g.start).getHours())}:${pad(new Date(g.start).getMinutes())}, ${fmtDur(g.end - g.start)})`);
+    for (const m of n.audio.marks.filter(m => m.seg === g.seg)) lines.push(`${fmtDur(m.t).padStart(7)}  ${m.text}`);
+    if (g.taken) lines.push(`  (the microphone was taken by another app ${g.taken} time${g.taken === 1 ? '' : 's'} in this part)`);
+    lines.push('');
+  });
+  const d0 = new Date(n.audio.segs[0].start);
+  files.push(new File([lines.join('\r\n')], `${safeName(n.vessel || 'Untitled')} Audio index ${ymd(d0)} ${hm(d0)}.txt`, { type: 'text/plain' }));
+  return files;
+}
+async function uploadLarge(tok, path, blob){
+  const r = await fetch(`${GRAPH}/me/drive/root:/${path}:/createUploadSession`, { method: 'POST',
+    headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': 'replace' } }) });
+  if (!r.ok) throw new Error(r.status === 404 ? 'job folder not found' : 'OneDrive said ' + r.status);
+  const { uploadUrl } = await r.json();
+  const CH = 320 * 1024 * 16;
+  if (!blob.size) return;
+  for (let i = 0; i < blob.size; i += CH){
+    const end = Math.min(i + CH, blob.size);
+    const res = await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Range': `bytes ${i}-${end - 1}/${blob.size}` }, body: blob.slice(i, end) });
+    if (!res.ok) throw new Error('upload stopped (' + res.status + ')');
+  }
+}
+async function saveAudioToFiles(n){
+  const files = await audioFiles(n);
+  try {
+    if (navigator.canShare && navigator.canShare({ files })){
+      await navigator.share({ files });
+      n.audioExported = Date.now(); persist(n, true); renderNotes(); return;
+    }
+  } catch(e){ if (e.name === 'AbortError') return; }
+  for (const f of files){
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+  }
+}
+let audioUrls = [];
+async function openAudio(n){
+  audioUrls.forEach(u => URL.revokeObjectURL(u)); audioUrls = [];
+  $('#audioTitle').textContent = `${n.vessel || 'Untitled'} audio`;
+  const body = $('#audioBody'); body.textContent = 'Loading…';
+  openSheet('#audioSheet');
+  const files = await audioFiles(n);
+  body.textContent = '';
+  const segs = n.audio.segs.filter(g => g.bytes > 0);
+  const total = segs.reduce((t, g) => t + g.bytes, 0);
+  const info = document.createElement('p'); info.className = 'hint';
+  info.textContent = `${fmtDur(audioMs(n))} recorded · ${fmtMB(total)}` + (segs.length > 1 ? ` · ${segs.length} parts` : '') + '. Tap a line to hear that dictation.';
+  body.append(info);
+  segs.forEach((g, i) => {
+    const blk = document.createElement('div'); blk.className = 'audio-block';
+    if (segs.length > 1){ const h = document.createElement('span'); h.className = 'label'; h.textContent = `Part ${i + 1} · from ${pad(new Date(g.start).getHours())}:${pad(new Date(g.start).getMinutes())}`; blk.append(h); }
+    const au = document.createElement('audio'); au.controls = true; au.preload = 'metadata';
+    const url = URL.createObjectURL(files[i]); audioUrls.push(url); au.src = url;
+    blk.append(au);
+    if (g.taken){ const w = document.createElement('p'); w.className = 'hint'; w.style.color = 'var(--wait)'; w.textContent = `The microphone was taken by another app ${g.taken} time${g.taken === 1 ? '' : 's'} during this part.`; blk.append(w); }
+    const ms = n.audio.marks.filter(m => m.seg === g.seg);
+    if (ms.length){
+      const list = document.createElement('div'); list.className = 'marks';
+      for (const m of ms){
+        const b = document.createElement('button'); b.className = 'mark-row';
+        b.innerHTML = '<b></b><span></span>'; b.querySelector('b').textContent = fmtDur(m.t); b.querySelector('span').textContent = m.text;
+        b.addEventListener('click', () => { try { au.currentTime = m.t / 1000; } catch(e){} au.play().catch(() => {}); });
+        list.append(b);
+      }
+      blk.append(list);
+    }
+    body.append(blk);
+  });
+  const acts = document.createElement('div'); acts.className = 'actions';
+  const save = document.createElement('button'); save.className = 'btn primary'; save.textContent = 'Save audio to Files';
+  save.addEventListener('click', () => saveAudioToFiles(n));
+  const del = document.createElement('button'); del.className = 'btn danger'; del.textContent = 'Delete audio';
+  let armed = false;
+  del.addEventListener('click', () => {
+    if (rec.state !== 'idle' && rec.noteId === n.id){ toast('Stop the session recording first'); return; }
+    if (!armed){ armed = true; del.textContent = 'Tap again to delete audio'; del.classList.add('armed'); setTimeout(() => { armed = false; del.textContent = 'Delete audio'; del.classList.remove('armed'); }, 3500); return; }
+    idb.delAudio(n.id); delete n.audio; delete n.oda; delete n.audioExported; persist(n, true); closeSheets(); toast('Audio deleted'); 
+  });
+  acts.append(save, del); body.append(acts);
+  const note = document.createElement('p'); note.className = 'hint';
+  note.textContent = 'Saving gives the audio file(s) plus an index of dictation times. Choose “Save to Files”, or send them to OneDrive from the share menu.';
+  body.append(note);
+}
 
 /* ---------- notes list ---------- */
 function chip(label, cls){ const s = document.createElement('span'); s.className = 'chip ' + (cls || ''); s.textContent = label; return s; }
@@ -644,19 +923,23 @@ function renderNotes(){
     if (n.em === 'done') ch.append(chip('Emailed ✓', 'ok')); else if (n.em === 'pending') ch.append(chip('Email waiting', 'wait')); else if (n.em === 'opened') ch.append(chip('Opened in Mail'));
     if (n.od === 'done') ch.append(chip('OneDrive ✓', 'ok')); else if (n.od === 'pending') ch.append(chip('OneDrive waiting', 'wait'));
     if (n.exported) ch.append(chip('Exported to Files', 'ok'));
+    if (hasAudio(n)) ch.append(chip(`Audio ${fmtDur(audioMs(n))}`, n.oda === 'done' || n.audioExported ? 'ok' : ''));
+    if (n.oda === 'done') ch.append(chip('Audio on OneDrive ✓', 'ok')); else if (n.oda === 'pending') ch.append(chip('Audio waiting', 'wait'));
     if (n.sentAt && n.updated > n.sentAt + 2000) ch.append(chip('Changed since sent', 'wait'));
     if (!n.sentAt) ch.append(chip('Not sent'));
     c.querySelector('.hint').textContent = n.msg || '';
     const acts = c.querySelector('.actions');
     const btn = (label, fn, cls) => { const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = label; b.addEventListener('click', fn); acts.append(b); return b; };
     if (n !== current) btn('Open', () => { const prev = current; persist(prev, true); openNote(n); dropIfBlank(prev); closeSheets(); });
-    if (n.od === 'pending' || n.em === 'pending') btn('Retry', () => processNote(n).then(() => summarise(n)));
+    if (n.od === 'pending' || n.em === 'pending' || n.oda === 'pending') btn('Retry', () => processNote(n).then(() => summarise(n)));
+    if (hasAudio(n)) btn('Audio', () => openAudio(n), 'primary');
     btn('Save to Files', () => saveToFiles(n));
     btn('Copy', () => copyText(n.text.trim()));
     let armed = false;
     const del = btn('Delete', () => {
       if (!armed){ armed = true; del.textContent = 'Tap again to delete'; del.classList.add('armed'); setTimeout(() => { armed = false; del.textContent = 'Delete'; del.classList.remove('armed'); }, 3500); return; }
-      notes.delete(n.id); idb.del(n.id); mirror();
+      if (rec.state !== 'idle' && rec.noteId === n.id){ toast('Stop the session recording first'); return; }
+      notes.delete(n.id); idb.del(n.id); idb.delAudio(n.id); mirror();
       if (n === current) openNote([...notes.values()].sort((a, b) => b.updated - a.updated)[0] || newNote());
       refreshPending(); renderNotes(); toast('Deleted');
     }, 'danger');
@@ -673,7 +956,7 @@ $('#retryAll').addEventListener('click', processAll);
   const id = ls.get('current', null);
   openNote(notes.get(id) || newNote());
   persist(current, true);
-  refreshPending();
+  refreshPending(); renderRec();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
   await handleRedirect();
   renderMeta();
