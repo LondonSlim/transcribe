@@ -20,16 +20,16 @@
 :root{
   --bg:#eef4f9; --surface:#ffffff; --ink:#14233f; --muted:#5b6b82; --line:#d3dde8;
   --navy:#1b2f57; --on-navy:#ffffff; --pale:#d6e7f4;
-  --ok:#2e7d4f; --wait:#9a5b00; --err:#b3261e;
+  --ok:#2e7d4f; --wait:#9a5b00; --err:#b3261e; --hl:#fde68a;
   --ui:"Gill Sans","Gill Sans MT","Gill Sans Nova",Seravek,"Trebuchet MS",system-ui,sans-serif;
   --text:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0d1524; --surface:#152038; --ink:#e6edf7; --muted:#9aabc4; --line:#27395b;
-  --navy:#a9cbec; --on-navy:#0d1524; --pale:#1e3253; --ok:#6fcf97; --wait:#f2b25c; --err:#f2857c; color-scheme:dark}}
+  --navy:#a9cbec; --on-navy:#0d1524; --pale:#1e3253; --ok:#6fcf97; --wait:#f2b25c; --err:#f2857c; --hl:#6b5512; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0d1524; --surface:#152038; --ink:#e6edf7; --muted:#9aabc4; --line:#27395b;
-  --navy:#a9cbec; --on-navy:#0d1524; --pale:#1e3253; --ok:#6fcf97; --wait:#f2b25c; --err:#f2857c; color-scheme:dark}
+  --navy:#a9cbec; --on-navy:#0d1524; --pale:#1e3253; --ok:#6fcf97; --wait:#f2b25c; --err:#f2857c; --hl:#6b5512; color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;overflow:hidden;-webkit-text-size-adjust:100%}
 button,input,textarea{font:inherit;color:inherit}
@@ -52,9 +52,9 @@ h1{font:600 21px/1 var(--ui);letter-spacing:.01em;margin:0;flex:1}
 .folder-tag{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding:2px 2px 0;min-width:0}
 .folder-tag span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .folder-tag button{border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:2px 4px}
-.toolbar{display:flex;gap:8px;align-items:center;padding-block:6px 10px}
+.toolbar{display:flex;gap:6px;align-items:center;padding-block:6px 10px}
 .toolbar .grow{flex:1}
-.tbtn{border:1px solid var(--line);background:var(--surface);border-radius:12px;height:42px;min-width:42px;padding:0 12px;display:grid;place-items:center;font-size:15px}
+.tbtn{border:1px solid var(--line);background:var(--surface);border-radius:12px;height:42px;min-width:42px;padding:0 10px;display:grid;place-items:center;font-size:15px}
 .tbtn svg{width:20px;height:20px}
 .tbtn:active{background:var(--pale)}
 .primary{background:var(--navy);border-color:var(--navy);color:var(--on-navy);font-weight:600}
@@ -62,7 +62,15 @@ h1{font:600 21px/1 var(--ui);letter-spacing:.01em;margin:0;flex:1}
 .primary[disabled]{opacity:.45}
 
 .paper{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-textarea#text{flex:1;min-height:0;width:100%;border:0;outline:0;resize:none;background:transparent;padding:16px 16px 40px;
+.edit{position:relative;flex:1;min-height:0;display:flex}
+.hl,textarea#text{padding:16px 16px 40px;font:18px/1.55 var(--text);white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:normal;tab-size:4}
+.hl{position:absolute;inset:0;overflow:hidden;color:transparent;pointer-events:none;margin:0}
+.hl mark{background:var(--hl);color:transparent;border-radius:3px;box-shadow:0 0 0 2px var(--hl);transition:background-color 1.5s,box-shadow 1.5s}
+.hl mark.fade{background:transparent;box-shadow:none}
+.tbtn.restore{border-color:var(--navy);color:var(--navy);font-weight:600}
+.quote{margin:0;padding:12px 14px;border-left:4px solid var(--hl);background:var(--bg);border-radius:8px;font:16px/1.5 var(--text);white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+.btn.remove{background:var(--err);border-color:var(--err);color:#fff;font-weight:600}
+textarea#text{position:relative;z-index:1;flex:1;min-height:0;width:100%;border:0;outline:0;resize:none;background:transparent;
   font:18px/1.55 var(--text);color:var(--ink)}
 textarea#text::placeholder{color:var(--muted);font-family:var(--ui);font-size:16px;line-height:1.5}
 .status{display:flex;justify-content:space-between;gap:10px;padding:7px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -161,13 +169,15 @@ textarea#text::placeholder{color:var(--muted);font-family:var(--ui);font-size:16
     <button class="tbtn" id="paraBtn" aria-label="New paragraph" title="New paragraph">¶</button>
     <button class="tbtn" id="pasteBtn">Paste</button>
     <button class="tbtn" id="copyBtn">Copy</button>
+    <button class="tbtn" id="undoBtn" aria-label="Remove last dictation" title="Remove last dictation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <span class="grow"></span>
     <button class="tbtn primary" id="sendBtn">Send</button>
   </div>
 
   <div class="paper">
+    <div class="edit"><div class="hl" id="hl" aria-hidden="true"></div>
     <textarea id="text" spellcheck="true" autocapitalize="sentences"
-      placeholder="Tap here, switch to the OpenWhispr keyboard and dictate. Each dictation starts a new paragraph automatically."></textarea>
+      placeholder="Tap here, switch to the OpenWhispr keyboard and dictate. Each dictation starts a new paragraph automatically."></textarea></div>
     <div class="status"><span id="count">0 words</span><span id="saved"></span></div>
   </div>
   <div class="foot"></div>
@@ -189,6 +199,16 @@ textarea#text::placeholder{color:var(--muted);font-family:var(--ui);font-size:16
 <section class="sheet tall" id="notesSheet" hidden aria-label="Saved notes">
   <div class="sheet-head"><h2>Notes</h2><button class="btn" id="retryAll" hidden>Retry</button><button class="btn" data-close>Done</button></div>
   <div class="sheet-body" id="notesBody"></div>
+</section>
+
+<!-- Remove-last-dictation sheet -->
+<section class="sheet" id="undoSheet" hidden aria-label="Remove last dictation">
+  <div class="sheet-head"><h2>Remove last dictation?</h2><button class="btn" data-close>Keep</button></div>
+  <div class="sheet-body">
+    <blockquote class="quote" id="undoQuote"></blockquote>
+    <p class="hint">After removing, the ↶ button becomes Restore for 20 seconds if you change your mind.</p>
+    <button class="btn wide remove" id="undoConfirm">Remove</button>
+  </div>
 </section>
 
 <!-- Audio sheet -->
@@ -333,6 +353,7 @@ function newNote(){
 function openNote(n){
   current = n; ls.set('current', n.id);
   ta.value = n.text; last = n.text;
+  hlText = null; if (typeof restore !== 'undefined' && restore) clearRestore(); if ($('#hl')) $('#hl').textContent = '';
   $('#vessel').value = n.vessel || '';
   renderMeta(); counts(); showSaved(true);
 }
@@ -405,7 +426,67 @@ ta.addEventListener('input', e => {
   const chunk = e.isComposing ? null : dictationChunk(last, ta.value);
   if (chunk) markDictation(chunk);
   if (settings.autoBreaks && !e.isComposing) applyBreaks();
+  if (chunk && current){ current.lastDict = chunk; clearRestore(); flash(chunk); }
   changed();
+  renderHl();
+});
+ta.addEventListener('scroll', () => { $('#hl').scrollTop = ta.scrollTop; });
+
+/* ---------- highlight the newest dictation ---------- */
+let hlText = null, hlT1, hlT2;
+const escHtml = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function flash(text){
+  hlText = text; clearTimeout(hlT1); clearTimeout(hlT2);
+  renderHl();
+  hlT1 = setTimeout(() => { const m = $('#hl mark'); if (m) m.classList.add('fade'); }, 7000);
+  hlT2 = setTimeout(() => { hlText = null; renderHl(); }, 8800);
+}
+function renderHl(){
+  const hl = $('#hl'), v = ta.value;
+  const i = hlText ? v.lastIndexOf(hlText) : -1;
+  if (i < 0){ hl.textContent = ''; return; }
+  const fading = hl.querySelector('mark.fade');
+  hl.innerHTML = escHtml(v.slice(0, i)) + `<mark${fading ? ' class="fade"' : ''}>` + escHtml(hlText) + '</mark>' + escHtml(v.slice(i + hlText.length)) + '\n ';
+  hl.scrollTop = ta.scrollTop;
+}
+
+/* ---------- remove last dictation (with confirmation and restore) ---------- */
+let restore = null, restoreT;
+function lastDictation(){
+  const v = ta.value;
+  if (current && current.lastDict){ const i = v.lastIndexOf(current.lastDict); if (i >= 0) return { start: i, end: i + current.lastDict.length }; }
+  const t = v.replace(/\s+$/, ''); if (!t) return null;
+  const j = t.search(/\n\s*\n(?![\s\S]*\n\s*\n)/);
+  const start = j < 0 ? 0 : t.slice(j).search(/\S/) + j;
+  return { start, end: t.length };
+}
+function clearRestore(){ restore = null; clearTimeout(restoreT); const b = $('#undoBtn'); b.classList.remove('restore'); b.innerHTML = UNDO_ICON; b.setAttribute('aria-label', 'Remove last dictation'); }
+const UNDO_ICON = $('#undoBtn').innerHTML;
+$('#undoBtn').addEventListener('click', () => {
+  if (restore){
+    const v = ta.value, r = restore;
+    const at = Math.min(r.at, v.length);
+    const before = v.slice(0, at).replace(/\s+$/, ''), after = v.slice(at).replace(/^\s+/, '');
+    ta.value = before + (before ? '\n\n' : '') + r.text + (after ? '\n\n' + after : '');
+    current.lastDict = r.text; changed(); clearRestore(); flash(r.text); toast('Put back'); return;
+  }
+  const d = lastDictation();
+  if (!d){ toast('Nothing to remove'); return; }
+  $('#undoQuote').textContent = ta.value.slice(d.start, d.end);
+  openSheet('#undoSheet');
+});
+$('#undoConfirm').addEventListener('click', () => {
+  const d = lastDictation(); if (!d){ closeSheets(); return; }
+  const v = ta.value, text = v.slice(d.start, d.end);
+  const before = v.slice(0, d.start).replace(/\s+$/, ''), after = v.slice(d.end).replace(/^\s+/, '');
+  ta.value = before + (before && after ? '\n\n' : '') + after;
+  current.removed = (current.removed || []).concat([{ t: Date.now(), text }]).slice(-50);
+  current.lastDict = null; hlText = null;
+  changed(); renderHl(); closeSheets();
+  restore = { text, at: before.length };
+  const b = $('#undoBtn'); b.classList.add('restore'); b.textContent = 'Restore'; b.setAttribute('aria-label', 'Put the removed dictation back');
+  clearTimeout(restoreT); restoreT = setTimeout(clearRestore, 20000);
+  toast('Removed. Tap Restore to put it back.');
 });
 ta.addEventListener('compositionend', () => { if (settings.autoBreaks) applyBreaks(); changed(); });
 window.addEventListener('pagehide', () => { if (current) persist(current, true); if (rec.state === 'recording'){ try { rec.mr.requestData(); } catch(e){} } });
@@ -437,7 +518,8 @@ $('#pasteBtn').addEventListener('click', async () => {
     toast('Press and hold in the text, then choose Paste', 3500); return;
   }
   const v = ta.value.replace(/\s+$/, '');
-  ta.value = v ? v + '\n\n' + clip : clip; changed();
+  ta.value = v ? v + '\n\n' + clip : clip;
+  current.lastDict = clip; clearRestore(); changed(); flash(clip);
   ta.scrollTop = ta.scrollHeight; toast('Pasted as a new paragraph');
 });
 $('#copyBtn').addEventListener('click', () => { if (ta.value.trim()) copyText(ta.value.trim()); });
