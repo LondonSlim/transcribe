@@ -14,22 +14,23 @@
 <link rel="manifest" href="manifest.json">
 <style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 <title>Transcribe</title>
+<meta name="claude:search" content="A phone dictation pad for survey notes, used with a voice-typing keyboard. Each dictation lands as its own paragraph, the newest briefly highlighted. Paragraphs can be starred as key points and shared as a separate list. Notes are kept on the phone and can be emailed or saved.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: one fixed screen sized to the visible viewport (keyboard-aware): header, vessel row, toolbar, full-height note. */
 :root{
   --bg:#eef4f9; --surface:#ffffff; --ink:#14233f; --muted:#5b6b82; --line:#d3dde8;
   --navy:#1b2f57; --on-navy:#ffffff; --pale:#d6e7f4;
-  --ok:#2e7d4f; --wait:#9a5b00; --err:#b3261e; --hl:#fde68a;
+  --ok:#2e7d4f; --wait:#9a5b00; --err:#b3261e; --hl:#fde68a; --key:#cfe4fa;
   --ui:"Gill Sans","Gill Sans MT","Gill Sans Nova",Seravek,"Trebuchet MS",system-ui,sans-serif;
   --text:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0d1524; --surface:#152038; --ink:#e6edf7; --muted:#9aabc4; --line:#27395b;
-  --navy:#a9cbec; --on-navy:#0d1524; --pale:#1e3253; --ok:#6fcf97; --wait:#f2b25c; --err:#f2857c; --hl:#6b5512; color-scheme:dark}}
+  --navy:#a9cbec; --on-navy:#0d1524; --pale:#1e3253; --ok:#6fcf97; --wait:#f2b25c; --err:#f2857c; --hl:#6b5512; --key:#1f3f66; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0d1524; --surface:#152038; --ink:#e6edf7; --muted:#9aabc4; --line:#27395b;
-  --navy:#a9cbec; --on-navy:#0d1524; --pale:#1e3253; --ok:#6fcf97; --wait:#f2b25c; --err:#f2857c; --hl:#6b5512; color-scheme:dark}
+  --navy:#a9cbec; --on-navy:#0d1524; --pale:#1e3253; --ok:#6fcf97; --wait:#f2b25c; --err:#f2857c; --hl:#6b5512; --key:#1f3f66; color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;overflow:hidden;-webkit-text-size-adjust:100%}
 button,input,textarea{font:inherit;color:inherit}
@@ -52,9 +53,9 @@ h1{font:600 21px/1 var(--ui);letter-spacing:.01em;margin:0;flex:1}
 .folder-tag{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding:2px 2px 0;min-width:0}
 .folder-tag span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .folder-tag button{border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:2px 4px}
-.toolbar{display:flex;gap:6px;align-items:center;padding-block:6px 10px}
+.toolbar{display:flex;gap:5px;align-items:center;padding-block:6px 10px}
 .toolbar .grow{flex:1}
-.tbtn{border:1px solid var(--line);background:var(--surface);border-radius:12px;height:42px;min-width:42px;padding:0 10px;display:grid;place-items:center;font-size:15px}
+.tbtn{border:1px solid var(--line);background:var(--surface);border-radius:12px;height:42px;min-width:40px;padding:0 8px;flex:0 1 auto;white-space:nowrap;display:grid;place-items:center;font-size:15px}
 .tbtn svg{width:20px;height:20px}
 .tbtn:active{background:var(--pale)}
 .primary{background:var(--navy);border-color:var(--navy);color:var(--on-navy);font-weight:600}
@@ -67,6 +68,13 @@ h1{font:600 21px/1 var(--ui);letter-spacing:.01em;margin:0;flex:1}
 .hl{position:absolute;inset:0;overflow:hidden;color:transparent;pointer-events:none;margin:0}
 .hl mark{background:var(--hl);color:transparent;border-radius:3px;box-shadow:0 0 0 2px var(--hl);transition:background-color 1.5s,box-shadow 1.5s}
 .hl mark.fade{background:transparent;box-shadow:none}
+.hl mark.key{background:var(--key);box-shadow:0 0 0 2px var(--key);transition:none}
+.tbtn.star{font-size:20px;color:var(--wait)}
+.keys-link{border:0;background:none;color:var(--navy);font:inherit;font-weight:600;padding:0;cursor:pointer}
+.kp{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-left:4px solid var(--key);border-radius:12px;padding:12px}
+.kp .num{font:600 15px/1.6 var(--ui);color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.kp .txt{flex:1;min-width:0;font:19px/1.45 var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.kp button{flex:none;border:0;background:none;color:var(--wait);font-size:22px;line-height:1;padding:2px 4px}
 .tbtn.restore{border-color:var(--navy);color:var(--navy);font-weight:600}
 .quote{margin:0;padding:12px 14px;border-left:4px solid var(--hl);background:var(--bg);border-radius:8px;font:16px/1.5 var(--text);white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
 .btn.remove{background:var(--err);border-color:var(--err);color:#fff;font-weight:600}
@@ -170,6 +178,7 @@ textarea#text::placeholder{color:var(--muted);font-family:var(--ui);font-size:16
     <button class="tbtn" id="pasteBtn">Paste</button>
     <button class="tbtn" id="copyBtn">Copy</button>
     <button class="tbtn" id="undoBtn" aria-label="Remove last dictation" title="Remove last dictation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button class="tbtn star" id="starBtn" aria-label="Mark or unmark this paragraph as a key point" title="Key point">★</button>
     <span class="grow"></span>
     <button class="tbtn primary" id="sendBtn">Send</button>
   </div>
@@ -178,7 +187,7 @@ textarea#text::placeholder{color:var(--muted);font-family:var(--ui);font-size:16
     <div class="edit"><div class="hl" id="hl" aria-hidden="true"></div>
     <textarea id="text" spellcheck="true" autocapitalize="sentences"
       placeholder="Tap here, switch to the OpenWhispr keyboard and dictate. Each dictation starts a new paragraph automatically."></textarea></div>
-    <div class="status"><span id="count">0 words</span><span id="saved"></span></div>
+    <div class="status"><span id="count">0 words</span><button class="keys-link" id="keysLink" hidden></button><span id="saved"></span></div>
   </div>
   <div class="foot"></div>
 </div>
@@ -208,6 +217,16 @@ textarea#text::placeholder{color:var(--muted);font-family:var(--ui);font-size:16
     <blockquote class="quote" id="undoQuote"></blockquote>
     <p class="hint">After removing, the ↶ button becomes Restore for 20 seconds if you change your mind.</p>
     <button class="btn wide remove" id="undoConfirm">Remove</button>
+  </div>
+</section>
+
+<!-- Key points sheet -->
+<section class="sheet tall" id="keysSheet" hidden aria-label="Key points">
+  <div class="sheet-head"><h2 id="keysTitle">Key points</h2><button class="btn" data-close>Done</button></div>
+  <div class="sheet-body">
+    <div class="group" id="keysList"></div>
+    <div class="actions"><button class="btn primary" id="keysShare">Share</button><button class="btn" id="keysCopy">Copy</button></div>
+    <p class="hint">Share sends the key points as a separate list to another app, for example Claude for tidying up. Tap ★ on a point to unmark it; the text stays in the note.</p>
   </div>
 </section>
 
@@ -356,6 +375,7 @@ function openNote(n){
   hlText = null; if (typeof restore !== 'undefined' && restore) clearRestore(); if ($('#hl')) $('#hl').textContent = '';
   $('#vessel').value = n.vessel || '';
   renderMeta(); counts(); showSaved(true);
+  if (typeof renderKeysLink === 'function'){ caret = null; renderHl(); }
 }
 function blankCurrent(){ return current && !current.text.trim() && !current.vessel.trim(); }
 function dropIfBlank(n){ if (n && !n.text.trim() && !n.vessel.trim()){ notes.delete(n.id); idb.del(n.id); mirror(); } }
@@ -420,13 +440,19 @@ function applyBreaks(){
 function changed(){
   if (!current) return;
   current.text = ta.value; current.updated = Date.now();
+  syncKeys(current);
   last = ta.value; counts(); persist(current);
 }
 ta.addEventListener('input', e => {
-  const chunk = e.isComposing ? null : dictationChunk(last, ta.value);
+  let chunk = e.isComposing ? null : dictationChunk(last, ta.value);
   if (chunk) markDictation(chunk);
   if (settings.autoBreaks && !e.isComposing) applyBreaks();
-  if (chunk && current){ current.lastDict = chunk; clearRestore(); flash(chunk); }
+  if (chunk && current){
+    const k = stripCue(chunk);
+    if (k){ addKey(current, k); chunk = k; }
+    current.lastDict = chunk; clearRestore(); flash(chunk);
+  }
+  caret = ta.selectionStart;
   changed();
   renderHl();
 });
@@ -438,17 +464,113 @@ const escHtml = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g
 function flash(text){
   hlText = text; clearTimeout(hlT1); clearTimeout(hlT2);
   renderHl();
-  hlT1 = setTimeout(() => { const m = $('#hl mark'); if (m) m.classList.add('fade'); }, 7000);
+  hlT1 = setTimeout(() => { const m = $('#hl mark.flash'); if (m) m.classList.add('fade'); }, 7000);
   hlT2 = setTimeout(() => { hlText = null; renderHl(); }, 8800);
 }
 function renderHl(){
   const hl = $('#hl'), v = ta.value;
+  const fading = !!hl.querySelector('mark.flash.fade');
+  const ranges = [];
   const i = hlText ? v.lastIndexOf(hlText) : -1;
-  if (i < 0){ hl.textContent = ''; return; }
-  const fading = hl.querySelector('mark.fade');
-  hl.innerHTML = escHtml(v.slice(0, i)) + `<mark${fading ? ' class="fade"' : ''}>` + escHtml(hlText) + '</mark>' + escHtml(v.slice(i + hlText.length)) + '\n ';
+  if (i >= 0) ranges.push({ start: i, end: i + hlText.length, cls: 'flash' + (fading ? ' fade' : '') });
+  const keys = (current && current.keys) || [];
+  for (const p of paragraphs(v)) if (keys.includes(p.text) && !ranges.some(r => r.start < p.end && p.start < r.end)) ranges.push({ start: p.start, end: p.end, cls: 'key' });
+  if (!ranges.length){ hl.textContent = ''; renderKeysLink(); return; }
+  ranges.sort((a, b) => a.start - b.start);
+  let html = '', at = 0;
+  for (const r of ranges){ html += escHtml(v.slice(at, r.start)) + `<mark class="${r.cls}">` + escHtml(v.slice(r.start, r.end)) + '</mark>'; at = r.end; }
+  hl.innerHTML = html + escHtml(v.slice(at)) + '\n ';
   hl.scrollTop = ta.scrollTop;
+  renderKeysLink();
 }
+
+/* ---------- key points: ★ button or a dictation starting "Key point" ---------- */
+let caret = null;
+['click', 'keyup', 'select', 'focus'].forEach(ev => ta.addEventListener(ev, () => { caret = ta.selectionStart; }));
+function paragraphs(v){
+  const out = [], sep = /\n[ \t]*\n\s*/g;
+  let i = 0, m;
+  const push = (a, b) => { const seg = v.slice(a, b), lead = seg.length - seg.replace(/^\s+/, '').length, t = seg.trim(); if (t) out.push({ start: a + lead, end: a + lead + t.length, text: t }); };
+  while ((m = sep.exec(v))){ push(i, m.index); i = m.index + m[0].length; }
+  push(i, v.length);
+  return out;
+}
+function syncKeys(n){
+  if (!n.keys || !n.keys.length) return;
+  const paras = paragraphs(n.text).map(p => p.text);
+  n.keys = n.keys.map(k => {
+    if (paras.includes(k)) return k;
+    const head = k.slice(0, 25), tail = k.slice(-25);
+    return paras.find(p => p.startsWith(head) || p.endsWith(tail)) || null;
+  }).filter((k, i, a) => k && a.indexOf(k) === i);
+}
+function addKey(n, text){ n.keys = n.keys || []; if (!n.keys.includes(text)) n.keys.push(text); }
+const CUE = /^key[\s-]?points?\b[\s.,:;!\u2013\u2014-]*/i;
+function stripCue(chunk){
+  const m = chunk.match(CUE); if (!m) return null;
+  let rest = chunk.slice(m[0].length).trim(); if (!rest) return null;
+  rest = rest[0].toUpperCase() + rest.slice(1);
+  const v = ta.value, i = v.lastIndexOf(chunk); if (i < 0) return null;
+  const sel = ta.selectionStart, atEnd = sel >= i + chunk.length;
+  ta.value = v.slice(0, i) + rest + v.slice(i + chunk.length);
+  const pos = atEnd ? sel - (chunk.length - rest.length) : (sel > i ? Math.max(i, sel - (chunk.length - rest.length)) : sel);
+  ta.setSelectionRange(pos, pos);
+  toast('★ Marked as a key point');
+  return rest;
+}
+function renderKeysLink(){
+  const n = current, k = (n && n.keys) ? n.keys.length : 0, b = $('#keysLink');
+  b.hidden = !k; b.textContent = `★ ${k} key point${k === 1 ? '' : 's'}`;
+}
+$('#starBtn').addEventListener('click', () => {
+  const paras = paragraphs(ta.value);
+  if (!paras.length){ toast('Dictate something first'); return; }
+  const pos = caret == null ? ta.value.length : caret;
+  const p = paras.find(p => pos >= p.start && pos <= p.end) || paras.filter(p => p.start <= pos).pop() || paras[paras.length - 1];
+  current.keys = current.keys || [];
+  const i = current.keys.indexOf(p.text);
+  if (i >= 0){ current.keys.splice(i, 1); toast('Key point removed'); }
+  else { current.keys.push(p.text); toast('★ Marked as a key point'); }
+  current.updated = Date.now(); persist(current); renderHl();
+});
+let keysNote = null;
+function orderedKeys(n){
+  const paras = paragraphs(n.text).map(p => p.text);
+  return (n.keys || []).filter(k => paras.includes(k)).sort((a, b) => paras.indexOf(a) - paras.indexOf(b));
+}
+function keysText(n){
+  const d = new Date(n.created);
+  return [`Key points – ${n.vessel || 'Untitled'} – ${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'long' })} ${d.getFullYear()}`, '']
+    .concat(orderedKeys(n).map((k, i) => `${i + 1}. ${k}`).join('\n\n')).join('\n');
+}
+function openKeys(n){
+  keysNote = n;
+  $('#keysTitle').textContent = `Key points${n.vessel ? ' – ' + n.vessel : ''}`;
+  renderKeys(); openSheet('#keysSheet');
+}
+function renderKeys(){
+  const n = keysNote, list = $('#keysList'); list.textContent = '';
+  const ks = orderedKeys(n);
+  if (!ks.length){ const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'No key points in this note. Tap ★ in a paragraph, or start a dictation with “Key point”.'; list.append(p); }
+  ks.forEach((k, i) => {
+    const row = document.createElement('div'); row.className = 'kp';
+    row.innerHTML = '<span class="num"></span><span class="txt"></span><button aria-label="Unmark this key point">★</button>';
+    row.querySelector('.num').textContent = i + 1; row.querySelector('.txt').textContent = k;
+    row.querySelector('button').addEventListener('click', () => {
+      n.keys = n.keys.filter(x => x !== k); n.updated = Date.now(); persist(n, true);
+      if (n === current) renderHl(); renderKeys(); toast('Key point removed');
+    });
+    list.append(row);
+  });
+  $('#keysShare').disabled = $('#keysCopy').disabled = !ks.length;
+}
+$('#keysLink').addEventListener('click', () => openKeys(current));
+$('#keysCopy').addEventListener('click', () => copyText(keysText(keysNote)));
+$('#keysShare').addEventListener('click', async () => {
+  const text = keysText(keysNote);
+  try { if (navigator.share){ await navigator.share({ title: `Key points – ${keysNote.vessel || 'Untitled'}`, text }); return; } } catch(e){ if (e.name === 'AbortError') return; }
+  copyText(text);
+});
 
 /* ---------- remove last dictation (with confirmation and restore) ---------- */
 let restore = null, restoreT;
@@ -468,6 +590,7 @@ $('#undoBtn').addEventListener('click', () => {
     const at = Math.min(r.at, v.length);
     const before = v.slice(0, at).replace(/\s+$/, ''), after = v.slice(at).replace(/^\s+/, '');
     ta.value = before + (before ? '\n\n' : '') + r.text + (after ? '\n\n' + after : '');
+    if (r.wasKey) addKey(current, r.text);
     current.lastDict = r.text; changed(); clearRestore(); flash(r.text); toast('Put back'); return;
   }
   const d = lastDictation();
@@ -478,12 +601,13 @@ $('#undoBtn').addEventListener('click', () => {
 $('#undoConfirm').addEventListener('click', () => {
   const d = lastDictation(); if (!d){ closeSheets(); return; }
   const v = ta.value, text = v.slice(d.start, d.end);
+  const wasKey = !!(current.keys && current.keys.includes(text));
   const before = v.slice(0, d.start).replace(/\s+$/, ''), after = v.slice(d.end).replace(/^\s+/, '');
   ta.value = before + (before && after ? '\n\n' : '') + after;
   current.removed = (current.removed || []).concat([{ t: Date.now(), text }]).slice(-50);
   current.lastDict = null; hlText = null;
   changed(); renderHl(); closeSheets();
-  restore = { text, at: before.length };
+  restore = { text, at: before.length, wasKey: wasKey };
   const b = $('#undoBtn'); b.classList.add('restore'); b.textContent = 'Restore'; b.setAttribute('aria-label', 'Put the removed dictation back');
   clearTimeout(restoreT); restoreT = setTimeout(clearRestore, 20000);
   toast('Removed. Tap Restore to put it back.');
@@ -1005,6 +1129,8 @@ function renderNotes(){
     if (n.em === 'done') ch.append(chip('Emailed ✓', 'ok')); else if (n.em === 'pending') ch.append(chip('Email waiting', 'wait')); else if (n.em === 'opened') ch.append(chip('Opened in Mail'));
     if (n.od === 'done') ch.append(chip('OneDrive ✓', 'ok')); else if (n.od === 'pending') ch.append(chip('OneDrive waiting', 'wait'));
     if (n.exported) ch.append(chip('Exported to Files', 'ok'));
+    const nk = n.keys ? orderedKeys(n).length : 0;
+    if (nk) ch.append(chip(`★ ${nk} key point${nk === 1 ? '' : 's'}`));
     if (hasAudio(n)) ch.append(chip(`Audio ${fmtDur(audioMs(n))}`, n.oda === 'done' || n.audioExported ? 'ok' : ''));
     if (n.oda === 'done') ch.append(chip('Audio on OneDrive ✓', 'ok')); else if (n.oda === 'pending') ch.append(chip('Audio waiting', 'wait'));
     if (n.sentAt && n.updated > n.sentAt + 2000) ch.append(chip('Changed since sent', 'wait'));
@@ -1015,6 +1141,7 @@ function renderNotes(){
     if (n !== current) btn('Open', () => { const prev = current; persist(prev, true); openNote(n); dropIfBlank(prev); closeSheets(); });
     if (n.od === 'pending' || n.em === 'pending' || n.oda === 'pending') btn('Retry', () => processNote(n).then(() => summarise(n)));
     if (hasAudio(n)) btn('Audio', () => openAudio(n), 'primary');
+    if (nk) btn('Key points', () => openKeys(n));
     btn('Save to Files', () => saveToFiles(n));
     btn('Copy', () => copyText(n.text.trim()));
     let armed = false;
